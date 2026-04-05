@@ -11,13 +11,14 @@ import (
 	"fmt"
 	"github.com/joho/godotenv"
 	"log"
+	"os"
 )
-
+	
 func main(){
 
 	err:=godotenv.Load()
 	if err!=nil{
-		log.Fatal("error loading .env file")
+		log.Println("No .env file found. using os environment variables")
 	}
 	 
 	// loding the config
@@ -58,5 +59,11 @@ func main(){
 	dashboard.InitDashboardController(dashboardService)
 
 	r := routes.SetupRouter()
-	r.Run(":8080")
+	// r.Run(":8080")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	r.Run(":" + port)
 }
