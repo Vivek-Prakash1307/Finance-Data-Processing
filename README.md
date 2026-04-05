@@ -1,0 +1,292 @@
+# 🚀 Finance Data Processing & Access Control Backend
+
+A production-grade backend system built using Golang, PostgreSQL, and Gin, designed to manage financial records with role-based access control (RBAC) and provide real-time analytics for dashboards.
+
+## 🧠 Overview
+
+This project implements a modular backend architecture that supports:
+
+- Secure authentication using JWT
+- Role-based access control (Viewer, Analyst, Admin)
+- Financial records management (CRUD)
+- Dashboard analytics (summary, trends, category breakdown)
+- Clean and scalable service structure
+
+## 🏗️ Architecture
+```text
+Client
+  ↓
+Router (Gin)
+  ↓
+Middleware (Auth + Role)
+  ↓
+Controller Layer
+  ↓
+Service Layer (Business Logic)
+  ↓
+Repository Layer
+  ↓
+PostgreSQL Database
+```
+
+## 🔐 Features
+### ✅ Authentication & Access Control
+- User Signup & Login
+- Password hashing using bcrypt
+- JWT-based authentication
+- Session storage in database
+- Role-based access (RBAC)
+
+### 💰 Financial Records Management
+- Create financial records
+- View records with filters
+- Update records
+- Delete records
+
+### 📊 Dashboard Analytics
+- Total income
+- Total expenses
+- Net balance
+- Category-wise breakdown
+- Monthly trends
+
+### 🛡️ Security
+- Protected routes using middleware
+- Role-based authorization
+- Token validation
+- Input validation and error handling
+
+## 👥 Roles & Permissions
+| Role | Permissions |
+| ---- | ----------- |
+| Viewer | View dashboard summary |
+| Analyst | View records + analytics |
+| Admin | Full access (CRUD + user management) |
+
+## 🧱 Tech Stack
+- **Language**: Go (Golang)
+- **Framework**: Gin
+- **Database**: PostgreSQL
+- **Authentication**: JWT
+- **Hashing**: bcrypt
+
+## 📁 Project Structure
+```text
+finance-backend/
+│
+├── cmd/
+│   └── main.go
+│
+├── internal/
+│   ├── auth/
+│   ├── finance/
+│   ├── dashboard/
+│   ├── repository/
+│   ├── middleware/
+│   ├── db/
+│   ├── config/
+│   ├── models/
+│   └── utils/
+│
+├── go.mod
+└── .env
+```
+
+## 🗄️ Database Schema
+**Users**
+- id
+- name
+- email (unique)
+- password_hash
+- role (viewer / analyst / admin)
+- status
+
+**Financial Records**
+- id
+- user_id (FK)
+- amount
+- type (income / expense)
+- category
+- record_date
+- notes
+
+**User Sessions**
+- id
+- user_id (FK)
+- token
+- expires_at
+
+## 🌐 API Endpoints
+### 🔐 Auth
+- `POST   /api/v1/auth/signup`
+- `POST   /api/v1/auth/login`
+
+### 👤 Users (Admin)
+- `GET    /api/v1/users`
+- `POST   /api/v1/users`
+- `PATCH  /api/v1/users/:id`
+
+### 💰 Records
+- `POST   /api/v1/records`
+- `GET    /api/v1/records`
+- `PUT    /api/v1/records/:id`
+- `DELETE /api/v1/records/:id`
+
+### 📊 Dashboard
+- `GET /api/v1/dashboard/summary`
+- `GET /api/v1/dashboard/categories`
+- `GET /api/v1/dashboard/trends`
+
+## 🔁 Request Flow
+```text
+Client Request
+   ↓
+Gin Router
+   ↓
+Auth Middleware (JWT validation)
+   ↓
+Role Middleware (RBAC)
+   ↓
+Controller
+   ↓
+Service Layer
+   ↓
+Repository Layer
+   ↓
+Database
+   ↓
+JSON Response
+```
+
+## 🧪 Sample Requests
+### Signup
+`POST /api/v1/auth/signup`
+```json
+{
+  "name": "Vivek",
+  "email": "vivek@test.com",
+  "password": "123456",
+  "role": "admin"
+}
+```
+
+### Login
+`POST /api/v1/auth/login`
+```json
+{
+  "email": "vivek@test.com",
+  "password": "123456"
+}
+```
+**Response**
+```json
+{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "token": "JWT_TOKEN"
+  }
+}
+```
+
+### Create Record
+`POST /api/v1/records`
+```json
+{
+  "amount": 5000,
+  "type": "income",
+  "category": "salary",
+  "date": "2026-04-05",
+  "notes": "April salary"
+}
+```
+
+## 🧪 Testing
+
+You can test APIs using:
+- Postman
+- curl
+- Thunder Client
+
+## ⚙️ Setup Instructions
+### 1️⃣ Clone Repository
+```bash
+git clone https://github.com/your-username/finance-backend.git
+cd finance-backend
+```
+
+### 2️⃣ Install Dependencies
+```bash
+go mod tidy
+```
+
+### 3️⃣ Setup Environment
+Create `.env` file:
+```env
+DATABASE_URL=postgres://username:password@localhost:5432/finance_db?sslmode=disable
+```
+
+### 4️⃣ Run Server
+```bash
+go run cmd/main.go
+```
+
+### 5️⃣ Database
+- PostgreSQL must be running
+- Tables auto-created via migrations
+
+## 🛡️ Validation & Error Handling
+- Input validation before processing
+- Proper HTTP status codes
+- Structured JSON responses
+
+## 📊 Example Response Format
+### ✅ Success
+```json
+{
+  "success": true,
+  "message": "Records fetched",
+  "data": []
+}
+```
+### ❌ Error
+```json
+{
+  "success": false,
+  "error": "Invalid credentials"
+}
+```
+
+## 🚀 Key Highlights
+- Modular architecture (Auth + Finance + Dashboard)
+- Clean separation of concerns
+- Role-based access control (RBAC)
+- Database-driven analytics
+- Production-ready structure
+
+## 🧠 Learnings
+- Backend system design
+- JWT authentication & middleware
+- Database modeling & relationships
+- Writing optimized SQL queries
+- Building scalable APIs
+
+## 🔮 Future Improvements
+- Pagination & sorting
+- Docker support
+- API documentation (Swagger)
+- Deployment (AWS / Render)
+- Caching layer (Redis)
+
+## 👨‍💻 Author
+**Vivek Prakash**
+
+## ⭐ Final Note
+This project demonstrates end-to-end backend development, including:
+- Authentication
+- Authorization
+- Data processing
+- Analytics
+- System design
+
+🔥 If you like this project, give it a star!
