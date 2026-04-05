@@ -345,6 +345,12 @@ go run cmd/main.go
 - Database-driven analytics
 - Production-ready structure
 
+## 🛠️ Technical Decisions & Trade-offs
+- **Raw SQL vs. ORM**: Decided to stick with `database/sql` and raw SQL queries over something like GORM. While GORM speeds up initial scaffolding, writing plain SQL keeps us from fighting the framework later, gives total control over query optimization, and avoids the classic N+1 performance bottlenecks.
+- **Stateless JWTs**: Chose JSON Web Tokens over traditional stateful session cookies. It pushes the state management to the client and makes the API completely decoupled—meaning if we ever want to hook up a mobile app or a completely separate React frontend, we don't have to rewrite our auth flow or worry about sticky sessions.
+- **Pragmatic Project Structure**: Went with a simplified `internal/` package structure broken down by domain (`auth`, `finance`, `dashboard`). It's not strictly rigid Domain-Driven Design (DDD), but it heavily isolates business logic and prevents spaghetti code without over-engineering things for a project of this size.
+- **Synchronous Analytics**: The dashboard endpoints (like monthly trends) run analytical queries (`SUM`, `GROUP BY`) synchronously against the live database. This trade-off prioritized shipping an accurate, real-time dashboard quickly. If the dataset scales to millions of rows, these queries will eventually bottleneck the web threads and should be offloaded to materialized views or an async caching layer (Redis).
+
 ## 🧠 Learnings
 - Backend system design
 - JWT authentication & middleware
