@@ -201,12 +201,93 @@ JSON Response
 }
 ```
 
-## 🧪 Testing
+## 🧪 Testing with Postman (End-to-End)
 
-You can test APIs using:
-- Postman
-- curl
-- Thunder Client
+You can verify whether every single endpoint is working properly using Postman. Make sure you set your request to **JSON** format, and for protected routes, add your token in the **Authorization** tab by selecting **Bearer Token**.
+
+### 1️⃣ Authentication
+**1. Signup (Let's create an Admin first):**
+- **Method**: `POST`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/auth/signup`
+- **Body** (Raw > JSON): 
+  ```json
+  {
+    "name": "Admin User",
+    "email": "admin@test.com",
+    "password": "password123",
+    "role": "admin"
+  }
+  ```
+
+**2. Login:**
+- **Method**: `POST`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/auth/login`
+- **Body** (Raw > JSON): 
+  ```json
+  {
+    "email": "admin@test.com",
+    "password": "password123"
+  }
+  ```
+> **IMPORTANT:** Copy the `token` from the response. You will need to paste this into the Authorization -> Bearer Token tab for all the requests below!
+
+---
+
+### 2️⃣ User Management (Admin Only)
+*Remember to apply your JWT token from step 1.*
+
+**3. Get All Users:**
+- **Method**: `GET`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/users`
+
+---
+
+### 3️⃣ Financial Records (RBAC Applied)
+*Admins can Create/Update/Delete. Analysts can only View.*
+
+**4. Create a Record (Requires `admin` role):**
+- **Method**: `POST`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/records`
+- **Body** (Raw > JSON): 
+  ```json
+  {
+    "amount": 5000,
+    "type": "income",
+    "category": "salary",
+    "date": "2026-04-05",
+    "notes": "Monthly salary"
+  }
+  ```
+
+**5. Get All Records (Requires `admin` or `analyst` role):**
+- **Method**: `GET`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/records`
+*(You can also use filters by appending query params like `?type=income&category=salary`)*
+
+**6. Update a Record (Requires `admin`):**
+- **Method**: `PUT`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/records/1`
+
+**7. Delete a Record (Requires `admin`):**
+- **Method**: `DELETE`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/records/1`
+
+---
+
+### 4️⃣ Dashboard Analytics
+*All authenticated users can see the summary, but only Admins/Analysts can see advanced metrics.*
+
+**8. Get Summary (All auth roles including viewers):**
+- **Method**: `GET`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/dashboard/summary`
+
+**9. Get Category Breakdown (Admin/Analyst only):**
+- **Method**: `GET`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/dashboard/categories`
+
+**10. Get Trends (Admin/Analyst only):**
+- **Method**: `GET`
+- **URL**: `https://finance-data-processing-b1az.onrender.com/api/v1/dashboard/trends`
 
 ## ⚙️ Setup Instructions
 ### 1️⃣ Clone Repository
